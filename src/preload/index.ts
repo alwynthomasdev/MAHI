@@ -37,6 +37,10 @@ const api: MahiApi = {
   },
   app: {
     version: () => ipcRenderer.invoke(IPC.appVersion),
+    openExternal: (url) => ipcRenderer.invoke(IPC.appOpenExternal, url),
+  },
+  claude: {
+    install: () => ipcRenderer.invoke(IPC.claudeInstall),
   },
   window: {
     openQuickAdd: () => ipcRenderer.invoke(IPC.windowOpenQuickAdd),

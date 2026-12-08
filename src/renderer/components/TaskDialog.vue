@@ -4,6 +4,7 @@ import { EFFORTS, EFFORT_POINTS, PRIORITIES, STATUSES, type Task } from '@models
 import { formatTimestamp } from '@shared/dates';
 import { useTasksStore } from '../stores/tasks';
 import LabelInput from './LabelInput.vue';
+import LinkList from './LinkList.vue';
 
 /** Open a task to edit every field, including the description. */
 const props = defineProps<{ task: Task }>();
@@ -18,6 +19,7 @@ const form = reactive({
   effort: props.task.effort,
   due: props.task.due,
   labels: [...props.task.labels],
+  links: props.task.links.map((l) => ({ ...l })),
 });
 const error = ref<string | null>(null);
 const saving = ref(false);
@@ -38,7 +40,11 @@ async function save() {
   saving.value = true;
   error.value = null;
   try {
-    await tasks.update(props.task.id, { ...form, labels: [...form.labels] });
+    await tasks.update(props.task.id, {
+      ...form,
+      labels: [...form.labels],
+      links: form.links.map((l) => ({ ...l })),
+    });
     emit('close');
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e);
@@ -114,6 +120,11 @@ function onKeydown(e: KeyboardEvent) {
       <div class="field">
         <span>Labels</span>
         <LabelInput v-model="form.labels" :suggestions="tasks.labels" />
+      </div>
+
+      <div class="field">
+        <span>Links</span>
+        <LinkList v-model="form.links" />
       </div>
 
       <p v-if="error" class="err">{{ error }}</p>

@@ -31,6 +31,8 @@ export const IPC = {
   updatesInstall: 'updates:install',
 
   appVersion: 'app:version',
+  appOpenExternal: 'app:openExternal',
+  claudeInstall: 'claude:install',
   windowOpenQuickAdd: 'window:openQuickAdd',
   windowCloseQuickAdd: 'window:closeQuickAdd',
 
@@ -95,6 +97,12 @@ export interface MahiApi {
   };
   app: {
     version(): Promise<Result<string>>;
+    /** Open an http(s) URL (e.g. a task link) in the default browser. */
+    openExternal(url: string): Promise<Result<void>>;
+  };
+  claude: {
+    /** Build the MAHI Claude Desktop extension and open it (Desktop shows Install). */
+    install(): Promise<Result<void>>;
   };
   window: {
     openQuickAdd(): Promise<Result<void>>;

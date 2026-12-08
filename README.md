@@ -34,12 +34,34 @@ task tracker (Electron + Vue 3), a simplified sibling of
 - **Effort tab**: a pie chart and table of where the effort of Done and
   archived tasks went, by label. Tasks with no effort are left out; a task with several labels counts in full
   towards each; tasks with no label show as "No label".
+- **Links**: attach links to a task (e.g. `PROJ-123` → its Jira page). They
+  show as chips in the edit dialog and open in your browser.
+- **Claude Desktop**: one click adds MAHI to Claude Desktop (see below).
 - **Settings**: light / dark / system theme, daily effort limit, data folder,
-  import / export (choose which statuses to export), and **Check for updates**.
+  import / export (choose which statuses to export), **Add to Claude Desktop**
+  and **Check for updates**.
 
-Click any task to edit its title, description, priority, status, effort, due date and labels.
+Click any task to edit its title, description, priority, status, effort, due date, labels and links.
 The dialog also shows when the task was created; a task file with no created
 date is taken as created on 1 October 2026.
+
+## Using MAHI with Claude Desktop
+
+In **Settings → Claude Desktop**, click **Add to Claude Desktop**. Claude
+Desktop opens an Install dialog; click **Install**. That's it: in any Claude
+Desktop chat you can now ask things like:
+
+- "What's on my MAHI list today?"
+- "Add a MAHI task to renew the car insurance next Friday, high priority."
+- "Create a Jira for MAHI task *Fix login bug* and link it." (with the Atlassian
+  connector on, Claude creates the ticket and adds it to the task's links)
+- "Make a MAHI task for WEB-42."
+
+Claude can list, search, read, create, edit and delete tasks (deleting moves them
+to the Recycle Bin). It works on your task files directly, so MAHI doesn't need
+to be open; if it is, it refreshes as Claude makes changes. It follows the data
+folder set in MAHI, so changing the folder needs no reinstall. The claude.ai
+website and mobile apps can't reach it — they run in the cloud, not on your computer.
 
 ## Data on disk
 

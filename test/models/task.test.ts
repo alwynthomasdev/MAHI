@@ -4,6 +4,7 @@ import {
   applyPatch,
   createTask,
   normalizeLabels,
+  normalizeLinks,
   normalizeTask,
 } from '@models/Task';
 
@@ -103,9 +104,7 @@ describe('normalizeTask', () => {
     expect(FALLBACK_CREATED).toBe(new Date(2026, 9, 1).toISOString());
     expect(normalizeTask({ title: 'X', created: stamp }, 'fb', NOW).created).toBe(stamp);
     expect(normalizeTask({ title: 'X' }, 'fb', NOW).created).toBe(FALLBACK_CREATED);
-    expect(normalizeTask({ title: 'X', updated: stamp }, 'fb', NOW).created).toBe(
-      FALLBACK_CREATED,
-    );
+    expect(normalizeTask({ title: 'X', updated: stamp }, 'fb', NOW).created).toBe(FALLBACK_CREATED);
     expect(normalizeTask({ title: 'X', created: 'nope' }, 'fb', NOW).created).toBe(
       FALLBACK_CREATED,
     );
@@ -121,5 +120,34 @@ describe('normalizeLabels', () => {
   it('ignores non-strings', () => {
     expect(normalizeLabels(['a', 1, null, 'A', 'b'])).toEqual(['a', 'b']);
     expect(normalizeLabels('a')).toEqual([]);
+  });
+});
+
+describe('links', () => {
+  it('keeps http(s) links, defaults the label, de-dupes by URL', () => {
+    expect(
+      normalizeLinks([
+        { label: ' PROJ-1 ', url: 'https://jira.example.com/browse/PROJ-1' },
+        { url: 'http://example.com/a' },
+        { label: 'dupe', url: 'https://jira.example.com/browse/PROJ-1' },
+        { label: 'bad', url: 'javascript:alert(1)' },
+        { label: 'no url' },
+        'junk',
+      ]),
+    ).toEqual([
+      { label: 'PROJ-1', url: 'https://jira.example.com/browse/PROJ-1' },
+      { label: 'http://example.com/a', url: 'http://example.com/a' },
+    ]);
+    expect(normalizeLinks(undefined)).toEqual([]);
+  });
+
+  it('flows through create, patch and normalize', () => {
+    const link = { label: 'PROJ-2', url: 'https://jira.example.com/browse/PROJ-2' };
+    const t = createTask({ title: 'A', links: [link] }, 'a', NOW);
+    expect(t.links).toEqual([link]);
+    expect(applyPatch(t, { links: [] }, NOW).links).toEqual([]);
+    expect(applyPatch(t, { title: 'B' }, NOW).links).toEqual([link]);
+    expect(normalizeTask({ title: 'Old file' }, 'x', NOW).links).toEqual([]);
+    expect(normalizeTask({ title: 'X', links: [link] }, 'x', NOW).links).toEqual([link]);
   });
 });

@@ -17,6 +17,7 @@
     "baseUrl": ".",
     "paths": {
       "@main/*": ["src/main/*"],
+      "@mcp/*": ["src/mcp/*"],
       "@core/*": ["src/core/*"],
       "@storage/*": ["src/storage/*"],
       "@shared/*": ["src/shared/*"],
@@ -27,6 +28,7 @@
     "src/main/**/*.ts",
     "src/preload/**/*.ts",
     "src/core/**/*.ts",
+    "src/mcp/**/*.ts",
     "src/storage/**/*.ts",
     "src/shared/**/*.ts",
     "src/models/**/*.ts",

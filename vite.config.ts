@@ -29,6 +29,7 @@ export default defineConfig({
           resolve: {
             alias: {
               '@main': r('./src/main'),
+              '@mcp': r('./src/mcp'),
               '@core': r('./src/core'),
               '@storage': r('./src/storage'),
               '@shared': r('./src/shared'),

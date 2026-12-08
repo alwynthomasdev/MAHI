@@ -12,6 +12,7 @@ export default defineConfig({
     alias: {
       '@renderer': r('./src/renderer'),
       '@main': r('./src/main'),
+      '@mcp': r('./src/mcp'),
       '@core': r('./src/core'),
       '@storage': r('./src/storage'),
       '@shared': r('./src/shared'),

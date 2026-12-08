@@ -30,6 +30,7 @@ npm run lint
 npm run build        # typecheck renderer + build renderer/main/preload
 npm run dist         # build + electron-builder installer into release/<version>/
 npm run icon         # regenerate build/icon.png
+npm run build:mcp    # bundle the Claude Desktop extension server
 ```
 
 ## Architecture
@@ -59,10 +60,11 @@ core service → `TaskRepository` → `FileStore` → disk**.
 | `src/shared` | both | dates, Result, IPC contract. **No Node imports.** |
 | `src/storage` | main | `FileStore` (paths + atomic JSON writes), `TaskRepository` (live or bin folder). |
 | `src/core` | main | `TaskService`, `RecycleBinService`, `ImportExportService`, wired by `AppContext` per data dir. |
-| `src/main`, `src/preload` | main | windows, config, IPC, updater, bridge. |
+| `src/mcp` | main + extension | MCP tools over the core services: `query.ts` (pure list/search), `tools.ts` (six tools), `server.ts`, `stdioMain.ts` (Claude Desktop extension entry), `extension.ts` (pure `.mcpb` zip builder). **No Electron imports** — `stdioMain` runs under Claude Desktop's Node. |
+| `src/main`, `src/preload` | main | windows, config, IPC, updater, Claude install, task-folder watcher, bridge. |
 | `src/renderer` | renderer | Vue 3 + Pinia + vue-router (hash). Stores call `window.mahi`; components use stores. |
 
-Aliases `@models`/`@shared` resolve everywhere; `@main`/`@core`/`@storage` only
+Aliases `@models`/`@shared` resolve everywhere; `@main`/`@core`/`@storage`/`@mcp` only
 main-side and in tests.
 
 ### Key mechanics
@@ -78,6 +80,17 @@ main-side and in tests.
 - **Add Task window** (`src/main/quickAddWindow.ts`) loads the same bundle at
   `#/quick-add`; `App.vue` renders only that view there.
 - **Edit dialog** is rendered once by `App.vue`, driven by `tasks.editing`.
+- **Claude Desktop extension**: `npm run build:mcp` (part of `dev` and `build`)
+  esbuilds `src/mcp/extensionMain.ts` (which always starts `stdioMain`; Desktop
+  loads it via its own UtilityProcess wrapper, so no `require.main` guards) into one self-contained
+  `dist-electron/mcp/server.js`. **Add to Claude Desktop** (`src/main/claudeDesktop.ts`)
+  zips it with a manifest into `userData/MAHI.mcpb` and opens it; Desktop installs
+  it and runs `node server/index.js --config=<MAHI config.json>`. The server reads
+  `dataDir` from that config on every call and writes task files directly, so
+  MAHI needn't be open. `src/main/taskWatcher.ts` watches `tasks/` + `.recyclebin/`
+  and broadcasts `tasks:changed`, so open windows pick up outside edits.
+- **Links**: `Task.links` (`{label, url}`, http(s) only, via `normalizeLinks`) —
+  used by Claude to record e.g. Jira tickets; text search matches them.
 - **Updates**: `src/main/updater.ts` wraps electron-updater with
   `autoDownload` off. The renderer checks on launch; `UpdateDialog.vue` asks
   before downloading, then restarts to install. Checks are no-ops in dev.

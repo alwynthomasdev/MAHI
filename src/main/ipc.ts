@@ -6,8 +6,10 @@ import { isStatus, type NewTaskInput, type Status, type TaskPatch } from '@model
 import { todayDate } from '@shared/dates';
 import { IPC, type AppConfig, type Theme } from '@shared/ipc';
 import { tryResult } from '@shared/result';
+import { installClaudeExtension } from './claudeDesktop';
 import { defaultDataDir, saveConfig } from './config';
 import { closeQuickAddWindow, openQuickAddWindow } from './quickAddWindow';
+import { watchTasks } from './taskWatcher';
 import { checkForUpdate, downloadUpdate, installUpdate } from './updater';
 
 /**
@@ -16,6 +18,13 @@ import { checkForUpdate, downloadUpdate, installUpdate } from './updater';
  */
 let config: AppConfig;
 let context: AppContext;
+let unwatch: () => void = () => {};
+
+/** Refresh windows when task files change outside MAHI (e.g. via Claude Desktop). */
+function watchContext(): void {
+  unwatch();
+  unwatch = watchTasks(context.store, broadcastChanged);
+}
 
 /** Tell every window (main + Add Task popup) that tasks changed on disk. */
 function broadcastChanged(): void {
@@ -32,6 +41,7 @@ async function mutate<T>(fn: () => Promise<T>): Promise<T> {
 async function switchDataDir(dir: string): Promise<AppConfig> {
   const next = await AppContext.open(dir);
   context = next;
+  watchContext();
   config = await saveConfig({ ...config, dataDir: dir });
   broadcastChanged();
   return config;
@@ -44,6 +54,7 @@ function focusedWindow(): BrowserWindow | undefined {
 export async function registerIpc(initial: AppConfig): Promise<void> {
   config = initial;
   context = await AppContext.open(config.dataDir);
+  watchContext();
 
   // --- config ---------------------------------------------------------------
   ipcMain.handle(IPC.configGet, () => tryResult(() => config));
@@ -154,6 +165,15 @@ export async function registerIpc(initial: AppConfig): Promise<void> {
   ipcMain.handle(IPC.updatesDownload, () => downloadUpdate());
   ipcMain.handle(IPC.updatesInstall, () => tryResult(() => installUpdate()));
   ipcMain.handle(IPC.appVersion, () => tryResult(() => app.getVersion()));
+  ipcMain.handle(IPC.appOpenExternal, (_e, url: string) =>
+    tryResult(async () => {
+      const u = new URL(String(url));
+      if (u.protocol !== 'http:' && u.protocol !== 'https:')
+        throw new Error('Only web links open.');
+      await shell.openExternal(u.href);
+    }),
+  );
+  ipcMain.handle(IPC.claudeInstall, () => tryResult(() => installClaudeExtension()));
   ipcMain.handle(IPC.windowOpenQuickAdd, () => tryResult(() => openQuickAddWindow()));
   ipcMain.handle(IPC.windowCloseQuickAdd, () => tryResult(() => closeQuickAddWindow()));
 }

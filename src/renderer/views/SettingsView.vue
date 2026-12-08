@@ -25,6 +25,9 @@ const dirMsg = ref<string | null>(null);
 const limitMsg = ref<string | null>(null);
 const updateMsg = ref<string | null>(null);
 const checking = ref(false);
+const claudeMsg = ref<string | null>(null);
+const claudeErr = ref<string | null>(null);
+const installing = ref(false);
 const error = ref<string | null>(null);
 
 onMounted(async () => {
@@ -109,6 +112,19 @@ async function doImport() {
   }
 }
 
+async function addToClaude() {
+  claudeMsg.value = claudeErr.value = null;
+  installing.value = true;
+  try {
+    await call(mahi.claude.install());
+    claudeMsg.value = 'Claude Desktop should now show an Install dialog — click Install.';
+  } catch (e) {
+    claudeErr.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    installing.value = false;
+  }
+}
+
 async function checkUpdates() {
   error.value = updateMsg.value = null;
   checking.value = true;
@@ -149,9 +165,9 @@ async function checkUpdates() {
       <h3>Daily effort</h3>
       <p class="muted">
         Each task adds its effort to the day it is due: Easy 1, Moderate 2, Hard 3. Done tasks still
-        count; On Hold, Backlog and archived tasks do not. Today, the Calendar and the Today &amp; overdue
-        swimlanes flag a day amber above 70% of this limit and red above it. It is only a guide —
-        nothing is blocked.
+        count; On Hold, Backlog and archived tasks do not. Today, the Calendar and the Today &amp;
+        overdue swimlanes flag a day amber above 70% of this limit and red above it. It is only a
+        guide — nothing is blocked.
       </p>
       <label class="row limit">
         <span>Daily limit</span>
@@ -204,6 +220,21 @@ async function checkUpdates() {
         id.
       </p>
       <p v-if="ioMsg" class="ok">{{ ioMsg }}</p>
+    </div>
+
+    <div class="card block">
+      <h3>Claude Desktop</h3>
+      <p class="muted">
+        Let Claude Desktop read and manage your MAHI tasks, even when MAHI is closed. Ask things
+        like “what's on today?” or, with the Jira connector on, “create a Jira for this task”.
+      </p>
+      <div class="row actions">
+        <button class="primary" :disabled="installing" @click="addToClaude">
+          Add to Claude Desktop
+        </button>
+      </div>
+      <p v-if="claudeMsg" class="ok small">{{ claudeMsg }}</p>
+      <p v-if="claudeErr" class="err small">{{ claudeErr }}</p>
     </div>
 
     <div class="card block">
