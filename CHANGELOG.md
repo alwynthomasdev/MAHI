@@ -6,6 +6,23 @@ All notable changes to MAHI are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-08
+
+Manage your MAHI tasks from Claude Desktop, and attach links to tasks.
+
+### Added
+
+- "Add to Claude Desktop" in Settings, under Claude Desktop. It builds a MAHI
+  extension for Claude Desktop (`MAHI.mcpb`) and opens it to install. Claude
+  can then list, search, read, create, edit and delete your MAHI tasks
+  (deleted tasks go to the Recycle Bin). It works even when MAHI is closed
+  and always uses the data folder set in MAHI.
+- Links on tasks: each link has a label and a web address, for example a
+  Jira ticket. They show as clickable chips in the edit dialog, and search
+  matches them. Claude records tickets it creates for a task here.
+- Open MAHI windows now refresh when task files change outside the app, for
+  example when Claude edits a task.
+
 ## [1.7.0] - 2026-10-15
 
 New tasks from the Add Task window go to the Backlog by default.
